@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Ask Any Questions in Student's Life</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6fb;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #4a6cf7;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+    header h1 { margin: 0; }
+    header p { margin: 5px 0 0; font-size: 14px; }
+
+    .container {
+      max-width: 800px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    textarea, input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    button {
+      background: #4a6cf7;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    button:hover { background: #3956d6; }
+
+    .question {
+      border: 1px solid #ddd;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+      background: #fafafa;
+    }
+
+    .answers {
+      margin-top: 10px;
+      padding-left: 15px;
+    }
+
+    .answer {
+      background: #eef1ff;
+      padding: 8px;
+      border-radius: 6px;
+      margin-top: 6px;
+      font-size: 14px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      margin: 20px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Ask Any Questions in Student's Life</h1>
+  <p>Created by Ananya | A platform for students to help students</p>
+</header>
+
+<div class="container">
+  <div style="background:#fff3cd;padding:10px;border-radius:8px;margin-bottom:15px;">
+    <strong>Admin Panel</strong><br>
+    <input type="password" id="adminPass" placeholder="Enter admin password" />
+    <button onclick="loginAdmin()">Login as Admin</button>
+    <span id="adminStatus" style="margin-left:10px;font-size:13px;"></span>
+  </div>
+  <h2>Ask a Question</h2>
+  <input type="text" id="username" placeholder="Your name" />
+  <textarea id="questionText" placeholder="Type your question here..."></textarea>
+  <button onclick="addQuestion()">Post Question</button>
+
+  <h2 style="margin-top:30px;">Questions</h2>
+  <div id="questions"></div>
+</div>
+
+<footer>
+  © 2026 Ask Any Questions in Student's Life | Made with ❤️ by Ananya
+</footer>
+
+<script>
+  const ADMIN_PASSWORD = "admin123";
+  let isAdmin = false;
+  let questions = JSON.parse(localStorage.getItem("questions")) || [];
+
+  function saveQuestions() {
+    localStorage.setItem("questions", JSON.stringify(questions));
+  }
+
+  function addQuestion() {
+    const user = document.getElementById("username").value.trim();
+    const text = document.getElementById("questionText").value.trim();
+
+    if (!user || !text) {
+      alert("Please enter your name and question");
+      return;
+    }
+
+    questions.push({ user, text, answers: [] });
+    saveQuestions();
+    document.getElementById("questionText").value = "";
+    displayQuestions();
+  }
+
+  function addAnswer(index, inputId) {
+    const answerText = document.getElementById(inputId).value.trim();
+    if (!answerText) return;
+
+    questions[index].answers.push(answerText);
+    saveQuestions();
+    displayQuestions();
+  }
+
+  function loginAdmin() {
+    const pass = document.getElementById("adminPass").value;
+    if (pass === ADMIN_PASSWORD) {
+      isAdmin = true;
+      document.getElementById("adminStatus").innerText = "Logged in as Admin";
+      displayQuestions();
+    } else {
+      alert("Wrong admin password");
+    }
+  }
+
+  function deleteQuestion(index) {
+    if (!isAdmin) return;
+    questions.splice(index, 1);
+    saveQuestions();
+    displayQuestions();
+  }
+
+  function displayQuestions() {
+    const container = document.getElementById("questions");
+    container.innerHTML = "";
+
+    questions.forEach((q, i) => {
+      const div = document.createElement("div");
+      div.className = "question";
+
+      div.innerHTML = `
+        <strong>${q.user}</strong>: ${q.text}
+        <div class="answers">
+          ${q.answers.map(a => `<div class="answer">${a}</div>`).join("")}
+        </div>
+        <input type="text" id="ans${i}" placeholder="Write an answer..." />
+        <button onclick="addAnswer(${i}, 'ans${i}')">Reply</button>
+      `;
+
+            if (isAdmin) {
+        const delBtn = document.createElement("button");
+        delBtn.innerText = "Delete Question";
+        delBtn.style.background = "#dc3545";
+        delBtn.style.marginTop = "8px";
+        delBtn.onclick = () => deleteQuestion(i);
+        div.appendChild(delBtn);
+      }
+
+      container.appendChild(div);
+    });
+  }
+
+  displayQuestions();
+</script>
+
+</body>
+</html>
